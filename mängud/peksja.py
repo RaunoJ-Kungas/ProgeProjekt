@@ -23,7 +23,8 @@ def load_png(name): #Credit pygame tutorial 3.2
        # print(f"Cannot load image: {fullname}")
         #raise SystemExit
     return image, image.get_rect()
-class klahvid():
+
+class Klahvid():
     """Tegin klahvidele ka klassi, et neid oleks vb lihtsam hallata, reaalsuses ebavajalik
     funkt: __init__, uus_klahv
     muutujad: praegune_klahv, klahvi_nimi, ala, pilt, rect
@@ -44,7 +45,7 @@ class klahvid():
         self.klahvi_nimi = täht #muu jama
         self.pilt = self.font.render(self.klahvi_nimi, True, (255,255,255)) #aeg on surface luua :D
         self.rect = self.pilt.get_rect()
-        self.kast = self.kast.inflate(24, 14)
+        self.kast = self.rect.inflate(24, 14)
         self.kast.center = (random.randint(int(self.ala.width*0.25),int(self.ala.width*0.75)),
                     random.randint(int(bar.väline.bottom + self.kast.height//2),int(self.ala.height*0.75))) #ufoporno 
         self.rect.center = self.kast.center #ja veel ufoporno
@@ -52,9 +53,51 @@ class klahvid():
     def joonista(self, ekraan):
         ekraan.fill("black", self.kast)
         ekraan.blit(self.pilt, self.rect)
-        
 
-class käsi:
+class Löögialune():
+    def __init__(self, ala):
+        self.ala = ala
+        self.kõrgus = self.ala.height*0.9
+        self.laius = self.ala.width//3
+        self.taimer = 0
+        self.rect = pg.Rect((self.ala.centerx, self.ala.centery), (self.laius, self.kõrgus))
+        self.rect.center = self.ala.center
+        self.rect.bottom = self.ala.bottom
+        self.algnex = self.rect.centerx
+        self.algney = self.rect.centery
+        try:
+            self.pilt, _ = load_png("mart.png")
+            self.skaleeritud = pg.transform.scale(self.pilt, self.rect.size)
+        except:
+            self.skaleeritud = None
+            self.pilt = None
+
+    def uuenda(self):
+        if self.taimer >= 1:
+            self.taimer -= 1
+            self.rect.centerx = random.randint(-self.ala.centerx//60, self.ala.centerx//40) + self.algnex
+            self.rect.centery = random.randint(-self.ala.centery//40, self.ala.centery//40) + self.algney
+
+        else:
+            self.rect.center = (self.algnex, self.algney)
+
+
+    def pihta(self):
+        self.taimer = 10
+        self.rect.x -= random.randint(-int(self.ala.width*0.1), int(self.ala.width*0.3))
+        self.rect.y += random.randint(int(self.ala.height//10), int(self.ala.height//5))
+
+    def joonista(self, ekraan):
+        if self.skaleeritud != None:
+            ekraan.blit(self.skaleeritud, self.rect)
+        else:
+            pg.draw.rect(ekraan, "blue", self.rect)
+
+
+
+
+
+class Käsi:
     """Siia tuleb käte liigutamise funktsioonid jm tähtis käte töö jaoks
     funktsioonid: init, uuenda, löök
     muutujad: käsi, skaleeritud, pilt, ala
@@ -114,7 +157,7 @@ class käsi:
             pg.draw.rect(ekraan, "red", self.käsi)
 
 
-class progressbar():
+class Progressbar():
     """ Siia tuleb progress bar sellel mängul.
     funktsioonid: init, uuenda, löök, joonista
     muutujad: self, ala, väline_kõrgus/laius, sisemine_kõrgus/laius, 
@@ -176,18 +219,19 @@ def main():
     ekraan = pg.display.set_mode((600, 400))
     kell = pg.time.Clock()
     ala = ekraan.get_rect()
-    bar = progressbar(ala)
-    parem = käsi(ala, 400, "parem")
-    vasak = käsi(ala, 0, "vasak")
+    bar = Progressbar(ala)
+    parem = Käsi(ala, ala.width*0.75, "parem")
+    vasak = Käsi(ala, 0, "vasak")
     try:
         taustapilt, _=load_png("bar.png")
         taustapilt= pg.transform.scale(taustapilt, ala.size )
     except:
-        taustapilt = pg.Surface((600,400))
+        taustapilt = pg.Surface((ala.width,ala.height))
         taustapilt.fill("black")
     pg.display.flip()
-    klahv = klahvid(ala)
+    klahv = Klahvid(ala)
     klahv.uus_klahv(bar)
+    mart = Löögialune(ala)
     mäng_käib = True
     while mäng_käib:
         ekraan.blit(taustapilt, (0,0))
@@ -200,6 +244,7 @@ def main():
                     else:
                         vasak.löök()
                     bar.löök()
+                    mart.pihta()
                     bar.loendur+=1
                     
                     if bar.loendur==5:
@@ -216,12 +261,14 @@ def main():
         bar.uuenda()
         parem.uuenda()
         vasak.uuenda()
+        mart.uuenda()
         
         #joonistused
-        bar.joonista(ekraan)
+        mart.joonista(ekraan)
         parem.joonista(ekraan)
         vasak.joonista(ekraan)
         klahv.joonista(ekraan)
+        bar.joonista(ekraan)
         pg.display.flip()
         if bar.x >= 100:
             mäng_käib = mängulõpp(bar.x, ala, ekraan)
