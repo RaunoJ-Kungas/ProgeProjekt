@@ -118,9 +118,9 @@ class Käsi:
             self.suund = "parem"
         try:
             if suund.lower() == "vasak":
-                self.pilt, _ = load_png("Peksja.png")
+                self.pilt, _ = load_png("Peksja.png") #itch.io'st dino FPS sprited
             elif suund.lower() == "parem":
-                self.pilt, _ = load_png("Peksja.png")
+                self.pilt, _ = load_png("Peksja.png") #itch.io'st dino FPS sprited
                 self.pilt = pg.transform.flip(self.pilt, True, False)
             self.skaleeritud=pg.transform.scale(self.pilt, self.käsi.size)
         except:
@@ -225,7 +225,7 @@ def main():
     parem = Käsi(ala, ala.width*0.75, "parem")
     vasak = Käsi(ala, 0, "vasak")
     try:
-        taustapilt, _=load_png("bar.png")
+        taustapilt, _=load_png("bar.png") #pärnus club globe, need kes teavad need teavad
         taustapilt= pg.transform.scale(taustapilt, ala.size )
     except:
         taustapilt = pg.Surface((ala.width,ala.height))
