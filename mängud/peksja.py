@@ -192,8 +192,10 @@ def mängulõpp(punktid,ala, ekraan):
     font = pg.font.Font(None, min(ala.height//10, ala.width//20))
     if punktid >=100: #punktid==bar.x, ehk kui progress on täis siis tuleb võiduteade
         text = font.render("Tubli,andsid peksa sellele suvalisele inimesele! ", True, "white")
+        punktid = 100
     else: #arusaav, mis siin toimub 
         text = font.render("said peksa, näeme haiglas", True, "white")
+        punktid = 0
     textbox = text.get_rect()
     textbox.center = ala.center
     ekraan.fill("black")
@@ -272,10 +274,13 @@ def main():
         pg.display.flip()
         if bar.x >= 100:
             mäng_käib = mängulõpp(bar.x, ala, ekraan)
+            bar.x=1
         elif bar.x <= 0:
             mäng_käib = mängulõpp(bar.x, ala, ekraan)
+            bar.x=0
+    return bar.x #0< tähendab kaotust, 100> on võit
 
         
         
 if __name__ == "__main__":
-    main()
+    print(main())
