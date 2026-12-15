@@ -102,9 +102,9 @@ class käsi:
         if self.pilt != None:
             skaleeritud = self.skaleeritud
             if self.suund == "vasak":
-                self.pööratud = pg.transform.rotate(skaleeritud, 45)
-            elif self.suund == "parem":
                 self.pööratud = pg.transform.rotate(skaleeritud, -45)
+            elif self.suund == "parem":
+                self.pööratud = pg.transform.rotate(skaleeritud, 45)
 
     
     def joonista(self, ekraan):
@@ -140,36 +140,38 @@ class progressbar():
     
     def löök(self):
         self.x+=5
-        if self.x>=100:
-            self.x=100
-            return True
-        else:
-            return False
     
     def joonista(self, ekraan):
         pg.draw.rect(ekraan, "white", self.väline)
         pg.draw.rect(ekraan, "red", self.sisemine)
     
-def mängulõpp(punktid,ala):
-    if punktid >= 100:
-        font = pg.font.Font(None, ala.height//5)
-        text = font.render("Tubli,andsid peksa sellele suvalisele inimesele! ", True, "black")
-        ekraan.blit(text, (ala.width//2 - text.get_width()//2, ala.height//2 - text.get_height()//2))
-        return False
-    else:
-        font = pg.font.Font(None, ala.height//5)
-        text = font.render("said peksa, näeme haiglas", True, "black")
-        ekraan.blit(text, (ala.width//2 - text.get_width()//2, ala.height//2 - text.get_height()//2))
-        return False
+def mängulõpp(punktid,ala, ekraan):
+    font = pg.font.Font(None, min(ala.height//10, ala.width//20))
+    if punktid >=100: #punktid==bar.x, ehk kui progress on täis siis tuleb võiduteade
+        text = font.render("Tubli,andsid peksa sellele suvalisele inimesele! ", True, "white")
+    else: #arusaav, mis siin toimub 
+        text = font.render("said peksa, näeme haiglas", True, "white")
+    textbox = text.get_rect()
+    textbox.center = ala.center
+    ekraan.fill("black")
+    ekraan.blit(text, (textbox))
+    pg.display.flip()
+    lõpp=True
+    pg.time.delay(1000)
+    pg.event.clear() # puhastan event-järjekorra, et mäng pärast ootamist kinni ei läheks
+    while lõpp: #et mäng läheks kinni kasutaja nupuvajutuse peale
+        for event in pg.event.get(): 
+            if event.type == pg.QUIT:
+                lõpp=False
+                return False
+            if event.type == pg.KEYDOWN:
+                lõpp=False
+                return False
+        
+       
     
 
 def main():
-    try:
-        taustapilt=load_png("bar.png")
-        pg.transform.scale(taustapilt, ala.size )
-    except:
-        taustapilt = pg.Surface((600,400))
-        taustapilt.fill("black")
     pg.init()
     ekraan = pg.display.set_mode((600, 400))
     kell = pg.time.Clock()
@@ -177,6 +179,12 @@ def main():
     bar = progressbar(ala)
     parem = käsi(ala, 400, "parem")
     vasak = käsi(ala, 0, "vasak")
+    try:
+        taustapilt, _=load_png("bar.png")
+        taustapilt= pg.transform.scale(taustapilt, ala.size )
+    except:
+        taustapilt = pg.Surface((600,400))
+        taustapilt.fill("black")
     pg.display.flip()
     klahv = klahvid(ala)
     klahv.uus_klahv(bar)
@@ -191,8 +199,7 @@ def main():
                         parem.löök()
                     else:
                         vasak.löök()
-                    if bar.löök():
-                        mäng_käib = mängulõpp(bar.x, ala)
+                    bar.löök()
                     bar.loendur+=1
                     
                     if bar.loendur==5:
@@ -216,24 +223,12 @@ def main():
         vasak.joonista(ekraan)
         klahv.joonista(ekraan)
         pg.display.flip()
+        if bar.x >= 100:
+            mäng_käib = mängulõpp(bar.x, ala, ekraan)
+        elif bar.x <= 0:
+            mäng_käib = mängulõpp(bar.x, ala, ekraan)
 
         
         
 if __name__ == "__main__":
     main()
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
