@@ -242,6 +242,10 @@ def main():
     #mängu_lõpp() Kui tahame anda võimalust retry'da.
     pg.event.pump()
     pg.quit()
+    if Skoor>10:
+        Skoor=1
+    else:
+        Skoor=0
     return Skoor
 
 if __name__== "__main__":
