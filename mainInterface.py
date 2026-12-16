@@ -7,7 +7,7 @@ import random
 
 See on programmi internal readme sektsioon. 
 Siin on aktuaalsed seletused kuidas programm toimib, 
-et collaboration sujuks tõhusamalt.
+et collaboration sujuks tõhusamalt. Hindaja võib selle osa ignoreerida, kui ta soovib.
 
 paths.txt failis on kõik tekstid ja valikud, mis kuvatakse kasutajale.
 Selle faili ülesehitus on igal real selline:
@@ -26,10 +26,6 @@ et see võimaldab meil muuta paths.txt faili sisu ilma, et peaksin muutma ridade
 
 loe_failist() töö põhimõte on lugeda paths.txt faili sisu ja salvestada see sõnastikku.
 Sõnastiku võtmed on indeksid ja väärtused on listid, kus esimene element on tekst ja teine element on valikud.
-
-Loodan, et oled tutvunud varem sõnastike põhimõttega, kui mitte, siis siin on link:
-https://progeopik.cs.ut.ee/10_andmestruktuurid.html
-
 
 P.S. Kommenteerin ka koodi vahele väikeseid tid-bit'e.
 """
@@ -52,7 +48,7 @@ def loe_failist():
         indeks = osad[0]
         tekst = osad[1].replace("_", "\n")              # Tekstis asendatakse kõik "_" sümbolid reavahetusega, et saaks paragraafe teha.
         valikud = []
-        for i in range(2, len(osad)-1, 2):              # TIL: range() saab kasutada sedasi: range(indeks kust alustad, indeks kus lõpetad, *samm*).
+        for i in range(2, len(osad)-1, 2):              
             if osad[i] != "":
                 valikud.append([osad[i], osad[i + 1]])  # Salvestab valikud listi, kus iga valik on list, mis sisaldab valiku teksti ja indeksi. [0] on tekst, [1] on indeks.
         lood[indeks] = [tekst, valikud]                 # Seega lood[indeks] = [tekst, [[tekst, indeks][tekst, indeks][tekst, indeks]]]
@@ -168,24 +164,23 @@ def naita(indeks):
             indeks = "laupohtuhea"
         else:
             indeks = "laupohtuhalb"
+
     if indeks not in lood:
         print("Indeksit", indeks, "ei leitud failist paths.txt")
         return
+        
     tekst = lood[indeks][0]
     tekst = muuda_aurat(tekst)
     tekst = loe_jooke(tekst)
-    aken.title("Survive the weekend at Pērnava | Aura: " + str(aura))
+    aken.title("Survive the weekend at Pērnava / Aura: " + str(aura))
     valikud = lood[indeks][1]
-# Hetkel viib otse tagasi esimesele indeksile kui valesti oled midagi teinud, 
-# kuid ma tahaks teha menüü kus saab valida "New Game", "Load Game", "Achievements" või "Exit". 
-# Oleneb mis suunas me minna tahame mänguga.
     if len(valikud) == 0:
         valikud = [["Lõpp - alusta uuesti", "1"]]
     tekstikast.config(state=NORMAL)
     tekstikast.delete("1.0", END)
     tekstikast.insert("1.0", tekst)
     tekstikast.config(state=DISABLED)
-# Siin liidame nuppudele teksti juurde ja aktiveerime/deaktiveerime neid, kui valikuid on vähem kui 3.
+# Nuppude manipuleerimine: tekst, akt/deakt.
     for i in range(len(nupud)):
         if i < len(valikud):
             nupud[i].config(text=valikud[i][0], state=NORMAL)
@@ -204,7 +199,7 @@ def valik2():
 def valik3():
     naita(valikud[2][1])
 
-# Okei siin nüüd praktiliselt algab programm peale pikka 'eelmängu'.
+# Frontend (GUI) osa. Tkinteri akna loomine, nupud, tekstikast jne.
 
 lood = loe_failist()
 valikud = []
