@@ -120,7 +120,7 @@ class torupaar():
         self.ülemine.top = ala.top
         self.ülemine.height = self.alumine.top - vahe
         try:
-            pilt, _ = load_png("torupilt_viin.png")
+            pilt, _ = load_png("torupilt_viin.png") #lauaviin <3
             # Kui pildil on valge taust, muudame selle läbipaistvaks
             if pilt.get_at((0, 0)) == (255, 255, 255, 255):
                 pilt.set_colorkey((255, 255, 255))
@@ -137,9 +137,23 @@ class torupaar():
             uus_kõrgus = max(int(pilt.get_height() * (75 / pilt.get_width())), max_toru)
             self.skaleeritud1 = pg.transform.scale(pilt, (75, uus_kõrgus))
             self.skaleeritud2 = pg.transform.flip(self.skaleeritud1, False, True)
+            self._uuenda_hitboxid()
         except:
             self.skaleeritud1 = None
             self.skaleeritud2 = None
+            self.alumine_mask = None
+            self.ülemine_mask = None
+
+    def _uuenda_hitboxid(self):
+        alumine_lõige = self.skaleeritud1.subsurface(
+            (0, 0, self.skaleeritud1.get_width(), self.alumine.height)
+        )
+        ülemine_y = self.skaleeritud2.get_height() - self.ülemine.height
+        ülemine_lõige = self.skaleeritud2.subsurface(
+            (0, ülemine_y, self.skaleeritud2.get_width(), self.ülemine.height)
+        )
+        self.alumine_mask = pg.mask.from_surface(alumine_lõige, 20)
+        self.ülemine_mask = pg.mask.from_surface(ülemine_lõige, 20)
 
     def uuenda(self, kiirus, ala, vahe=120): #liigutamine j värki
         kiirus = float(kiirus)
@@ -155,6 +169,8 @@ class torupaar():
             self.ülemine.top = ala.top
             self.ülemine.height = self.alumine.top - vahe
             self.loetud = False
+            if self.skaleeritud1 is not None:
+                self._uuenda_hitboxid()
 
     def joonista(self, ekraan): #Siin toimub püha blittimine ja muu joonistus
         if self.skaleeritud1 is None:
@@ -171,7 +187,18 @@ class torupaar():
             ekraan.blit(self.skaleeritud2, self.ülemine, ülemine_lõige)
 
     def põrkaja(self, lind_rect): #kontrollime, et kas lind on 9/11 teinud
-        return self.alumine.colliderect(lind_rect) or self.ülemine.colliderect(lind_rect)
+        if self.alumine_mask is None or self.ülemine_mask is None:
+            return self.alumine.colliderect(lind_rect) or self.ülemine.colliderect(lind_rect)
+
+        lind_mask = pg.mask.Mask(lind_rect.size, fill=True)
+        for toru_rect, toru_mask in (
+            (self.alumine, self.alumine_mask),
+            (self.ülemine, self.ülemine_mask),
+        ):
+            nihe = (lind_rect.left - toru_rect.left, lind_rect.top - toru_rect.top)
+            if toru_mask.overlap(lind_mask, nihe) is not None:
+                return True
+        return False
     
     def loe(self, lind_rect): #loeme punkte ka!
         if self.lugeja.colliderect(lind_rect):
