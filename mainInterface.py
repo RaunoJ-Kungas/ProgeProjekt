@@ -1,5 +1,8 @@
 from tkinter import *
 from tkinter import ttk
+import subprocess
+import sys
+import random
 """
 
 See on programmi internal readme sektsioon. 
@@ -58,12 +61,120 @@ def loe_failist():
 
 
 
+# Mängude käivitamine. Iga mäng käivitatakse eraldi programmina, sest tkinter ja pygame ei taha (Macis) samas programmis koos töötada.
+# Mäng prindib lõpus oma tulemuse ja see on väljundi viimasel real: "1" on võit, "0" on kaotus.
+def kaivita_mang(failinimi):
+    aken.withdraw()                     # peidab tkinteri akna mängu ajaks
+    tulemus = subprocess.run([sys.executable, failinimi], capture_output=True, text=True)
+    aken.deiconify()                    # toob akna tagasi
+    if tulemus.returncode != 0:
+        print("Mäng", failinimi, "andis vea:", tulemus.stderr)
+    read = tulemus.stdout.strip().split("\n")
+    return read[-1]
+
+# Aura loetakse tekstis olevatest märkidest, nt [AURA +1] või [AURA -2]. Märk eemaldatakse, et mängija seda ei näeks.
+def muuda_aurat(tekst):
+    global aura
+    if "[AURA " in tekst:
+        osa = tekst.split("[AURA ")[1].split("]")[0]   # nt "+1" või "-2"
+        aura += int(osa)
+        tekst = tekst.replace("[AURA " + osa + "]", "").strip()
+    return tekst
+
+# Jookide lugemine: iga [JOOK] märk tekstis on üks jook. Märk eemaldatakse, et mängija seda ei näeks.
+def loe_jooke(tekst):
+    global joogid
+    if "[JOOK]" in tekst:
+        joogid += tekst.count("[JOOK]")
+        tekst = tekst.replace("[JOOK]", "").strip()
+    return tekst
+
 def naita(indeks):
-    global valikud
+    global valikud, aura, joogid
+    if indeks == "1":                   # uus mäng, aura ja joogid nulli
+        aura = 0
+        joogid = 0
+# Kui reede õhtul joodi üle 3 joogi, ärkab mängija laupäeval haiglas, mitte hotellis.
+    if indeks == "haigla":              # kakluse järel haiglas, jooke enam ei loeta
+        joogid = 0
+    if indeks == "paev2" and joogid > 3:
+        joogid = 0
+        indeks = "haiglajoogid"
+# Minimängud: käivitame mängu ja tulemuse järgi läheme võidu või kaotuse teksti juurde.
+    if indeks == "kaklus":
+        if kaivita_mang("mängud/peksja.py") == "1":
+            indeks = "kaklusvoit"
+        else:
+            indeks = "kakluskaotus"
+    if indeks == "kaklusnaine":         # laupäeva õhtu kaklus koos naisega
+        if kaivita_mang("mängud/peksja.py") == "1":
+            indeks = "kaklusnainevoit"
+        else:
+            indeks = "kaklusnainekaotus"
+    if indeks == "kaklusyksi":          # laupäeva õhtu kaklus üksi
+        if kaivita_mang("mängud/peksja.py") == "1":
+            indeks = "kaklusyksivoit"
+        else:
+            indeks = "kaklusyksikaotus"
+    if indeks == "flappy":
+        if kaivita_mang("mängud/flappylind.py") == "1":
+            indeks = "flappyvoit"
+        else:
+            indeks = "flappykaotus"
+    if indeks == "soit":
+        if kaivita_mang("mängud/sõit.py") == "1":
+            indeks = "soitvoit"
+        else:
+            indeks = "soitkaotus"
+# Juhuslikud tulemused: 50/50, kumb tekst tuleb.
+    if indeks == "rimijuhus":
+        if random.randint(0, 1) == 1:
+            indeks = "rimidrift"
+        else:
+            indeks = "rimiokse"
+    if indeks == "tiktokjuhus":
+        if random.randint(0, 1) == 1:
+            indeks = "tiktokkaasa"
+        else:
+            indeks = "tiktokpoora"
+    if indeks == "makarena5050":
+        if random.randint(0, 1) == 1:
+            indeks = "makarena5050a"
+        else:
+            indeks = "makarena5050b"
+    if indeks == "klubiid5050":
+        if random.randint(0, 1) == 1:
+            indeks = "klubiidv"
+        else:
+            indeks = "klubiid5050b"
+# Aura kontrollid: kui aura on üle nulli, läheb hea versiooni juurde, muidu halva.
+    if indeks == "kimu":
+        if aura > 0:
+            indeks = "kimuhea"
+        else:
+            indeks = "kimuhalb"
+    if indeks == "flirt":
+        if aura > 0:
+            indeks = "flirthea"
+        else:
+            indeks = "flirthalb"
+    if indeks == "universum":
+        if aura > 0:
+            indeks = "universumhea"
+        else:
+            indeks = "universumhalb"
+    if indeks == "laupohtu":
+        if aura > 0:
+            indeks = "laupohtuhea"
+        else:
+            indeks = "laupohtuhalb"
     if indeks not in lood:
         print("Indeksit", indeks, "ei leitud failist paths.txt")
         return
     tekst = lood[indeks][0]
+    tekst = muuda_aurat(tekst)
+    tekst = loe_jooke(tekst)
+    aken.title("Survive the weekend at Pērnava | Aura: " + str(aura))
     valikud = lood[indeks][1]
 # Hetkel viib otse tagasi esimesele indeksile kui valesti oled midagi teinud, 
 # kuid ma tahaks teha menüü kus saab valida "New Game", "Load Game", "Achievements" või "Exit". 
@@ -97,6 +208,8 @@ def valik3():
 
 lood = loe_failist()
 valikud = []
+aura = 0
+joogid = 0
 
 aken = Tk()
 aken.title("Survive the weekend at Pērnava")

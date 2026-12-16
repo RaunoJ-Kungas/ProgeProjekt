@@ -118,9 +118,9 @@ class Käsi:
             self.suund = "parem"
         try:
             if suund.lower() == "vasak":
-                self.pilt, _ = load_png("Peksja.png") #itch.io'st dino FPS sprited
+                self.pilt, _ = load_png("peksja.png") #itch.io'st dino FPS sprited
             elif suund.lower() == "parem":
-                self.pilt, _ = load_png("Peksja.png") #itch.io'st dino FPS sprited
+                self.pilt, _ = load_png("peksja.png") #itch.io'st dino FPS sprited
                 self.pilt = pg.transform.flip(self.pilt, True, False)
             self.skaleeritud=pg.transform.scale(self.pilt, self.käsi.size)
         except:
@@ -235,6 +235,7 @@ def main():
     klahv.uus_klahv(bar)
     mart = Löögialune(ala)
     mäng_käib = True
+    voit = 0 #1 tähendab võitu, 0 kaotust
     while mäng_käib:
         ekraan.blit(taustapilt, (0,0))
         #tuvastused
@@ -275,10 +276,12 @@ def main():
         if bar.x >= 100:
             mäng_käib = mängulõpp(bar.x, ala, ekraan)
             bar.x=1
+            voit = 1
         elif bar.x <= 0:
             mäng_käib = mängulõpp(bar.x, ala, ekraan)
             bar.x=0
-    return bar.x #0< tähendab kaotust, 100> on võit
+    pg.quit()
+    return voit #1 on võit, 0 on kaotus (ka siis, kui aken keset mängu kinni pandi)
 
         
         
