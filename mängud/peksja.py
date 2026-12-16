@@ -196,10 +196,14 @@ def mängulõpp(punktid,ala, ekraan):
     else: #arusaav, mis siin toimub 
         text = font.render("said peksa, näeme haiglas", True, "white")
         punktid = 0
+    text2 = font.render("Press any button to continue", True, "White")
+    textbox2 = text2.get_rect()
     textbox = text.get_rect()
     textbox.center = ala.center
+    textbox2.center = (ala.centerx, ala.height*0.75)
     ekraan.fill("black")
     ekraan.blit(text, (textbox))
+    ekraan.blit(text2, (textbox2))
     pg.display.flip()
     lõpp=True
     pg.time.delay(1000)

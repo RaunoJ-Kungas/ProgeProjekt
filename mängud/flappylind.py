@@ -33,15 +33,19 @@ def load_png(name): #Credit pygame tutorial 3.2
 def mängu_lõpp(ekraan,ala, punktid):
     font = pg.font.Font(None, min(ala.height//10, ala.width//25))
     if punktid >10: #punktid==skoor, ehk kui üle kümne punkti saadud siis on võit käes, kuid mäng kestab ikka nii kaua kui mängija vastu peab
-        text = font.render("Tuvi lendas kaugele ära, sa ei pea enam selle pärast muretsema ", True, "white")
+        text = font.render("Oled õppinud tuvisid taltsutama, + Aura", True, "white")
         punktid = 1
     else: #arusaav, mis siin toimub 
-        text = font.render("Tuvi lendas su pregame'le otsa, suht - aura", True, "white")
+        text = font.render("Tuvid on pettunud sinus, kas sa üldse proovisid? suht - aura", True, "white")
         punktid = 0
+    text2 = font.render("Press any button to continue", True, "White")
+    textbox2 = text2.get_rect()
     textbox = text.get_rect()
     textbox.center = ala.center
+    textbox2.center = (ala.centerx, ala.height*0.75)
     ekraan.fill("black")
     ekraan.blit(text, (textbox))
+    ekraan.blit(text2, (textbox2))
     pg.display.flip()
     lõpp=True
     pg.time.delay(1000)
