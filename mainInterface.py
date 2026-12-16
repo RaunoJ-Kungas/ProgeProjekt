@@ -107,12 +107,12 @@ def naita(indeks):
         else:
             indeks = "kakluskaotus"
     if indeks == "kaklusnaine":         # laupäeva õhtu kaklus koos naisega
-        if kaivita_mang("mängud/peksja.py") == "1":
+        if kaivita_mang("mängud/peksja2.py") == "1":
             indeks = "kaklusnainevoit"
         else:
             indeks = "kaklusnainekaotus"
     if indeks == "kaklusyksi":          # laupäeva õhtu kaklus üksi
-        if kaivita_mang("mängud/peksja.py") == "1":
+        if kaivita_mang("mängud/peksja2.py") == "1":
             indeks = "kaklusyksivoit"
         else:
             indeks = "kaklusyksikaotus"
