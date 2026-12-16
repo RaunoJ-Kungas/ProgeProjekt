@@ -66,7 +66,7 @@ class Löögialune():
         self.algnex = self.rect.centerx
         self.algney = self.rect.centery
         try:
-            self.pilt, _ = load_png("mart.png")
+            self.pilt, _ = load_png("mart2.png")
             self.skaleeritud = pg.transform.scale(self.pilt, self.rect.size)
         except:
             self.skaleeritud = None
@@ -229,7 +229,7 @@ def main():
     parem = Käsi(ala, ala.width*0.75, "parem")
     vasak = Käsi(ala, 0, "vasak")
     try:
-        taustapilt, _=load_png("bar.png") #pärnus club globe, need kes teavad need teavad
+        taustapilt, _=load_png("bar2.jpg") #pärnus club globe, need kes teavad need teavad
         taustapilt= pg.transform.scale(taustapilt, ala.size )
     except:
         taustapilt = pg.Surface((ala.width,ala.height))
