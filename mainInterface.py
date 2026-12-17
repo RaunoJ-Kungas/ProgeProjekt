@@ -87,6 +87,9 @@ def loe_jooke(tekst):
 
 def naita(indeks):
     global valikud, aura, joogid
+    if indeks == "valja":
+        aken.destroy()
+        return                   
     if indeks == "1":                   # uus mäng, aura ja joogid nulli
         aura = 0
         joogid = 0
@@ -168,7 +171,7 @@ def naita(indeks):
     if indeks not in lood:
         print("Indeksit", indeks, "ei leitud failist paths.txt")
         return
-        
+
     tekst = lood[indeks][0]
     tekst = muuda_aurat(tekst)
     tekst = loe_jooke(tekst)
