@@ -140,7 +140,7 @@ def naita(indeks):
             indeks = "makarena5050b"
     if indeks == "klubiid5050":
         if random.randint(0, 1) == 1:
-            indeks = "klubiidv"
+            indeks = "klubiidhea"
         else:
             indeks = "klubiid5050b"
 # Aura kontrollid: kui aura on üle nulli, läheb hea versiooni juurde, muidu halva.
