@@ -3,6 +3,19 @@ from tkinter import ttk
 import subprocess
 import sys
 import random
+
+"""
+Projekti teema on Choose your own adventure mäng "Survive the weekend at Pērnava". 
+Mängija peab ellu jääma nädalavahetuse jooksul,
+kus ta peab tegema valikuid, mis mõjutavad tema "aura" väärtust. 
+Aura väärtus mõjutab mängija võimalusi ja tulemusi mängus. 
+
+Autorid:
+Rauno Jonas Küngas
+Rauno Peets
+
+"""
+
 """
 
 See on programmi internal readme sektsioon. 
@@ -68,7 +81,7 @@ def kaivita_mang(failinimi):
     read = tulemus.stdout.strip().split("\n")
     return read[-1]
 
-# Aura loetakse tekstis olevatest märkidest, nt [AURA +1] või [AURA -2]. Märk eemaldatakse, et mängija seda ei näeks.
+# Aura loetakse tekstis olevatest märkidest, nt [AURA +1] või [AURA -2]. 
 def muuda_aurat(tekst):
     global aura
     if "[AURA " in tekst:
@@ -77,7 +90,7 @@ def muuda_aurat(tekst):
         tekst = tekst.replace("[AURA " + osa + "]", "").strip()
     return tekst
 
-# Jookide lugemine: iga [JOOK] märk tekstis on üks jook. Märk eemaldatakse, et mängija seda ei näeks.
+# Jookide lugemine: iga [JOOK] märk tekstis on üks jook.
 def loe_jooke(tekst):
     global joogid
     if "[JOOK]" in tekst:
